@@ -78,7 +78,7 @@ export SPARK_PLUG_BATCH_SAM=1
 export SPARK_PLUG_BATCH_SAM_MAX_POS=24576
 export SPARK_PLUG_VARLEN_C4_SPLITS=6
 export SPARK_PLUG_VARLEN_SWA_SPLITS=3
-export SPARK_PLUG_BATCH_FP8_DENSE_MIN_M=16
+export SPARK_PLUG_BATCH_FP8_DENSE_MIN_M=65
 export INGINE_BATCH_MOE_NATIVE_ROWS=64
 export SPARK_PLUG_BATCH_TREE=1
 export SPARK_PLUG_BATCH_TREE_DFCOST=1
@@ -93,7 +93,7 @@ export SPARK_PLUG_BATCH_TREE_FORK_SCALE=0.95
 
 ./target/release/spark-plug \
   --listen 0.0.0.0:8000 \
-  --model-name thinkingmachines/Inkling-2-Mini \
+  --model-name inkling-2-mini \
   --inkling-model ./Inkling-2-Mini \
   --inkling-dspark true \
   --num-speculative-tokens 15 \
