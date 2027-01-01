@@ -16609,7 +16609,12 @@ impl BatchExecutor for InklingBatchExecutor {
                 && self.weights.num_passes >= 2
                 && batch.decode_seqs.iter().any(|d| d.apply_loopcd);
 
-            let draft_k = self.dspark.as_ref().map(|ds| ds.dims().draft_k).unwrap_or(0);
+            let draft_k = self
+                .dspark
+                .as_ref()
+                .map(|ds| ds.dims().draft_k)
+                .or_else(|| self.dflash2.as_ref().map(|df| df.block_size.saturating_sub(1)))
+                .unwrap_or(0);
             let can_dspark_b1 = if b_len == 1 {
                 let d0 = &batch.decode_seqs[0];
                 let ext = &d0.extended_sampling;
@@ -16648,7 +16653,7 @@ impl BatchExecutor for InklingBatchExecutor {
                     && d0.logprobs_k.is_none()
                     && !has_ext_mods
                     && !has_step_mod
-                    && can_dspark_b1_step(
+                    && (can_dspark_b1_step(
                         b_len,
                         num_steps,
                         run_loopcd,
@@ -16663,7 +16668,20 @@ impl BatchExecutor for InklingBatchExecutor {
                         d0.pos,
                         &self.dspark_ctx_pos_by_slot,
                         aux_ready_slot,
-                    )
+                    ) || (b_len == 1
+                        && num_steps == 1
+                        && !run_loopcd
+                        && self.kv_block_tokens > 0
+                        && !d0.return_chosen_logprob
+                        && d0.forced_token.is_none()
+                        && d0.banned_ids.is_empty()
+                        && self.dflash2.as_ref().is_some_and(|df| {
+                            d0.extended_sampling.temperature <= 0.0
+                                && (df.is_synced(d0.slot_id, d0.pos)
+                                    || (df.has_batch()
+                                        && d0.slot_id < 16
+                                        && df.batch_slot_len(d0.slot_id) == d0.pos as i32))
+                        })))
             } else {
                 false
             };
