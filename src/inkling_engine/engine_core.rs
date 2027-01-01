@@ -314,7 +314,7 @@ impl EngineCoreConfig {
         Ok(Self {
             scheduler,
             async_output_processing: true,
-            heartbeat_timeout_ms: 30_000,
+            heartbeat_timeout_ms: 300_000,
             cache_salt: None,
             num_speculative_tokens: cfg.num_speculative_tokens,
             speculative_config: cfg.speculative_config.clone(),

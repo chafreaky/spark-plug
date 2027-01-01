@@ -2274,19 +2274,20 @@ pub fn try_build_inkling_sampling_params(
                 m.contains_key("enable_thinking") || m.contains_key("reasoning_effort")
             });
 
+    let explicit_disable_thinking = payload
+        .get("chat_template_kwargs")
+        .and_then(|v| v.as_object())
+        .is_some_and(|m| {
+            m.get("enable_thinking").and_then(|v| v.as_bool()) == Some(false)
+                || m.get("thinking").and_then(|v| v.as_bool()) == Some(false)
+        });
     let max_thinking_tokens = payload
         .get("max_thinking_tokens")
         .and_then(|v| v.as_u64())
         .map(|n| n as usize)
         .or(resolved_thinking_budget)
-        .or(if !enable_thinking {
+        .or(if explicit_disable_thinking {
             Some(0)
-        } else if !explicit_reasoning_requested {
-            match explicit_max_tokens {
-                Some(mt) if mt <= 32 => Some(0),
-                Some(mt) if mt < 512 => Some(mt / 2),
-                _ => None,
-            }
         } else {
             None
         });
