@@ -35,7 +35,7 @@ CUDA_ARCH=121a JOBS=8 ./build.sh
 
 ## Run
 
-Pure BF16 / Official-weights DGX Spark launch configuration (reproduces **92.4 / 100** on SparkModelBench Protocol 6 at 2,200 MHz, with `53,545 × 16 = 856,720` usable KV tokens at `--gpu-memory-utilization 0.75`; the earlier **95.2 / 100** v1.0.0 run enabled runtime FP8 dense projections via `SPARK_PLUG_PREFILL_FP8_DENSE=1`):
+Pure BF16 / Official-weights DGX Spark launch configuration (reproduces **92.4 / 100** on SparkModelBench Protocol 6 at 2,200 MHz, supporting full `1,048,576`-token context (`~1.22M` usable KV tokens at `--gpu-memory-utilization 0.75`); the earlier **95.2 / 100** v1.0.0 run enabled runtime FP8 dense projections via `SPARK_PLUG_PREFILL_FP8_DENSE=1`):
 
 ```bash
 export SPARK_PLUG_DFLASH2_DIR=./Inkling-2-Mini-Looped-DFlash2

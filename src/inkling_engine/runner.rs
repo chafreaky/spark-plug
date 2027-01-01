@@ -6111,7 +6111,11 @@ impl InklingBatchExecutor {
                 )
             })
         });
+        let has_dflash2_dir = std::env::var("SPARK_PLUG_DFLASH2_DIR")
+            .map(|v| !v.trim().is_empty())
+            .unwrap_or(false);
         let want_dspark = (opts.enable_dspark || cli_wants_dspark)
+            && !has_dflash2_dir
             && weights.num_passes == default_passes
             && resolved_dir.join("mtp.safetensors").exists();
 
@@ -14730,7 +14734,7 @@ impl InklingBatchExecutor {
         let stream = self.stream;
         let unpadded_vocab = self.weights.unpadded_vocab_size;
         let protect_from = self.weights.protect_special_from_id.max(0) as u32;
-        let model_draft_k = self.dspark.as_ref().map(|ds| ds.dims().draft_k).unwrap_or(0);
+        let model_draft_k = self.dspark.as_ref().map(|ds| ds.dims().draft_k).or_else(|| self.dflash2.as_ref().map(|df| df.block_size.saturating_sub(1))).unwrap_or(0);
 
         // 1. Determine active BatchDFlash2 vs DSpark-7 vs N-gram vs non-spec sequences
         let mut bdf_seq_indices = Vec::new();

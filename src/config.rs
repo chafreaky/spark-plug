@@ -367,7 +367,7 @@ pub struct Config {
     pub queue_timeout_ms: u64,
 
     /// Upstream request timeout in seconds
-    #[arg(long, env = "SPARK_PLUG_REQUEST_TIMEOUT_SECS", default_value_t = 600, value_parser = parse_u64_allow_empty)]
+    #[arg(long, env = "SPARK_PLUG_REQUEST_TIMEOUT_SECS", default_value_t = 1800, value_parser = parse_u64_allow_empty)]
     pub request_timeout_secs: u64,
 
     /// Max retries across healthy backends on transient 5xx / transport errors
